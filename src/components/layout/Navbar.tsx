@@ -22,6 +22,7 @@ import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { pickLocaleName } from "@/lib/format";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useLocationStore } from "@/store/useLocationStore";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { LocationPickerModal } from "./LocationPickerModal";
 
 const MARQUEE_BN = [
@@ -184,6 +185,7 @@ export function Navbar() {
               <div className="hidden items-center gap-3 lg:flex">
                 {user ? (
                   <>
+                    <NotificationBell />
                     <Link
                       href="/messages"
                       className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
