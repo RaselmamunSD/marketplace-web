@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, MapPin, Navigation, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  Bookmark,
+  Camera,
+  MapPin,
+  Navigation,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { useRouter } from "@/i18n/routing";
 import { apiRequest } from "@/lib/api";
@@ -27,12 +36,17 @@ export function SearchPageClient() {
   const [maxPrice, setMaxPrice] = useState(sp.get("max_price") || "");
   const [deliveryOnly, setDeliveryOnly] = useState(sp.get("delivery") === "true");
   const [sort, setSort] = useState(sp.get("sort") || "relevance");
+  const [mode, setMode] = useState(sp.get("mode") || "hybrid");
   const [page, setPage] = useState(Number(sp.get("page") || 1));
   const [radiusKm, setRadiusKm] = useState(sp.get("radius_km") || "10");
   const [lat, setLat] = useState(sp.get("lat") || "");
   const [lon, setLon] = useState(sp.get("lon") || "");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [imageResults, setImageResults] = useState<ListingItem[] | null>(null);
+  const [imageSearching, setImageSearching] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setQ(sp.get("q") || "");
@@ -42,6 +56,7 @@ export function SearchPageClient() {
     setMaxPrice(sp.get("max_price") || "");
     setDeliveryOnly(sp.get("delivery") === "true");
     setSort(sp.get("sort") || "relevance");
+    setMode(sp.get("mode") || "hybrid");
     setPage(Number(sp.get("page") || 1));
   }, [sp]);
 
@@ -66,13 +81,41 @@ export function SearchPageClient() {
     apiParams.set("radius_km", radiusKm);
   }
   apiParams.set("sort", sort);
+  apiParams.set("mode", mode);
   apiParams.set("page", String(page));
   apiParams.set("limit", "16");
 
   const searchQuery = useQuery({
     queryKey: ["search", apiParams.toString()],
-    queryFn: () => apiRequest<ListingItem[]>(`/search?${apiParams.toString()}`),
+    queryFn: ({ signal }) =>
+      apiRequest<ListingItem[]>(`/search?${apiParams.toString()}`, { signal }),
   });
+
+  async function handleImageSearch(file: File | undefined) {
+    if (!file) return;
+    setImageError(null);
+    setImageSearching(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      if (categoryId) form.append("category_id", categoryId);
+      form.append("limit", "12");
+      const res = await apiRequest<ListingItem[]>("/search/image", {
+        method: "POST",
+        body: form,
+      });
+      setImageResults(res.data);
+    } catch {
+      setImageError(
+        locale === "bn"
+          ? "ছবি দিয়ে সার্চ করা যায়নি। JPEG, PNG অথবা WebP ছবি দিন।"
+          : "Image search failed. Please upload a valid JPEG, PNG, or WebP image."
+      );
+    } finally {
+      setImageSearching(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
 
   function pushParams(overrides: Record<string, string | null> = {}) {
     const next = new URLSearchParams(apiParams.toString());
@@ -130,9 +173,12 @@ export function SearchPageClient() {
     setTimeout(() => setSavedNotice(null), 3000);
   }
 
-  const items = searchQuery.data?.data ?? [];
-  const total = searchQuery.data?.meta?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / 16));
+  const items = imageResults ?? (searchQuery.data?.data ?? []);
+  const total = imageResults ? imageResults.length : (searchQuery.data?.meta?.total ?? 0);
+  const activeMode = imageResults
+    ? "image_similarity"
+    : String((searchQuery.data?.meta as Record<string, unknown> | undefined)?.mode || mode);
+  const totalPages = imageResults ? 1 : Math.max(1, Math.ceil(total / 16));
   const categories = categoriesQuery.data?.data ?? [];
 
   const filterForm = (
@@ -326,23 +372,96 @@ export function SearchPageClient() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              pushParams({ q: q.trim() || null, page: "1" });
+              setImageResults(null);
+              pushParams({ q: q.trim() || null, mode, page: "1" });
             }}
-            className="mb-5 flex gap-2"
+            className="mb-3 flex gap-2"
           >
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={locale === "bn" ? "কীওয়ার্ড লিখুন (যেমন: ফোন, আইফোন)..." : "Type keyword (e.g. phone, laptop)..."}
+              placeholder={
+                locale === "bn"
+                  ? "মোবাইল, ল্যাপটপ, গাড়ি অথবা যেকোনো পণ্য খুঁজুন..."
+                  : "Search phones, laptops, cars or anything..."
+              }
               className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
             />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => handleImageSearch(e.target.files?.[0])}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title={locale === "bn" ? "ছবি দিয়ে খুঁজুন" : "Search by image"}
+              aria-label={locale === "bn" ? "ছবি দিয়ে খুঁজুন" : "Search by image"}
+              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 text-slate-600 transition hover:border-emerald-400 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            >
+              <Camera className="h-4 w-4" />
+            </button>
             <button type="submit" className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-5 text-sm font-semibold">
               <Search className="h-4 w-4" />
             </button>
           </form>
 
-          {searchQuery.isLoading ? (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+              {(
+                [
+                  { id: "hybrid", label: locale === "bn" ? "হাইব্রিড AI" : "Hybrid AI" },
+                  { id: "semantic", label: locale === "bn" ? "সিমান্টিক" : "Semantic" },
+                  { id: "keyword", label: locale === "bn" ? "কীওয়ার্ড" : "Keyword" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setImageResults(null);
+                    setMode(opt.id);
+                    pushParams({ mode: opt.id, page: "1" });
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition ${
+                    !imageResults && mode === opt.id
+                      ? "bg-emerald-600 text-white"
+                      : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {opt.id !== "keyword" && <Sparkles className="h-3 w-3" />}
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              {imageResults && (
+                <button
+                  type="button"
+                  onClick={() => setImageResults(null)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                >
+                  <Camera className="h-3 w-3" />
+                  {locale === "bn" ? "ছবি সার্চ ক্লিয়ার করুন" : "Clear image search"}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                {activeMode}
+              </span>
+            </div>
+          </div>
+
+          {imageError && (
+            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
+              {imageError}
+            </div>
+          )}
+
+          {searchQuery.isLoading || imageSearching ? (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="surface-card h-64 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />

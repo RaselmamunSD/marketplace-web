@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -15,9 +16,11 @@ import {
   Phone,
   Share2,
   ShieldAlert,
+  Sparkles,
   Truck,
   X,
 } from "lucide-react";
+import { ListingCard } from "@/components/listings/ListingCard";
 import { Link, useRouter } from "@/i18n/routing";
 import { apiRequest, ApiClientError } from "@/lib/api";
 import { formatBDT, formatNumber, formatRelativeDate, resolveMediaUrl } from "@/lib/format";
@@ -49,6 +52,12 @@ export function ListingDetailClient({
 
   const activeImg = listing.images?.[activeIdx];
   const activeUrl = resolveMediaUrl(activeImg?.url);
+
+  const similarQuery = useQuery({
+    queryKey: ["similar-listings", listing.id],
+    queryFn: () => apiRequest<ListingItem[]>(`/listings/${listing.id}/similar?limit=4`),
+  });
+  const similarItems = similarQuery.data?.data ?? [];
 
   function showToast(msg: string) {
     setToast(msg);
@@ -359,6 +368,23 @@ export function ListingDetailClient({
           </div>
         </aside>
       </div>
+
+      {/* Similar Advertisements (pgvector semantic similarity) */}
+      {similarItems.length > 0 && (
+        <section className="mt-10">
+          <div className="mb-4 flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-emerald-600" />
+            <h2 className="text-xl font-bold">
+              {locale === "bn" ? "অনুরূপ বিজ্ঞাপন" : "Similar Advertisements"}
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {similarItems.map((item) => (
+              <ListingCard key={item.id} listing={item} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Fullscreen Image Zoom */}
       {zoomOpen && activeUrl && (

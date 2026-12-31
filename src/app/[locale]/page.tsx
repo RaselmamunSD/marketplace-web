@@ -18,13 +18,15 @@ export default async function HomePage({
   const t = await getTranslations("hero");
   const th = await getTranslations("home");
 
-  const [catsRes, listingsRes] = await Promise.all([
+  const [catsRes, listingsRes, trendingRes] = await Promise.all([
     serverFetch<CategoryItem[]>("/categories", 60),
     serverFetch<ListingItem[]>("/listings?limit=8", 30),
+    serverFetch<ListingItem[]>("/recommendations/trending?limit=4", 60),
   ]);
 
   const categories = catsRes?.data ?? [];
   const listings = listingsRes?.data ?? [];
+  const trending = trendingRes?.data ?? [];
 
   return (
     <div>
@@ -130,6 +132,29 @@ export default async function HomePage({
           </div>
         )}
       </section>
+
+      {/* Recommended & Trending (AI Search) */}
+      {trending.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-12">
+          <div className="mb-6 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
+              <Sparkles className="h-5 w-5 text-emerald-600" />
+              {locale === "bn" ? "আপনার জন্য জনপ্রিয় ও রেকমেন্ডেড" : "Trending & Recommended"}
+            </h2>
+            <Link
+              href="/search?mode=hybrid"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:text-emerald-600 dark:text-emerald-400"
+            >
+              {th("viewAll")} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {trending.map((item) => (
+              <ListingCard key={item.id} listing={item} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Safety Banner */}
       <section className="mx-auto max-w-7xl px-4 pb-8">
