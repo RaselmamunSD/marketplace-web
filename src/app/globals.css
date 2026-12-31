@@ -2,10 +2,24 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-emerald-50: #e8faf2;
+  --color-emerald-100: #ccf4e3;
+  --color-emerald-200: #99e9c8;
+  --color-emerald-300: #66deac;
+  --color-emerald-400: #33cf8f;
+  --color-emerald-500: #15b876;
+  --color-emerald-600: #15b876;
+  --color-emerald-700: #119d64;
+  --color-emerald-800: #0d7a4e;
+  --color-emerald-900: #095838;
+  --color-emerald-950: #053522;
+}
+
 :root {
-  --color-primary: #059669;
-  --color-primary-hover: #047857;
-  --color-primary-soft: #ecfdf5;
+  --color-primary: #15b876;
+  --color-primary-hover: #119d64;
+  --color-primary-soft: #e8faf2;
   --color-secondary: #0f172a;
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
@@ -18,9 +32,9 @@
 }
 
 .dark {
-  --color-primary: #10b981;
-  --color-primary-hover: #34d399;
-  --color-primary-soft: rgba(6, 78, 59, 0.45);
+  --color-primary: #15b876;
+  --color-primary-hover: #33cf8f;
+  --color-primary-soft: rgba(21, 184, 118, 0.22);
   --color-secondary: #e2e8f0;
   --color-bg: #0b1120;
   --color-surface: #111827;
@@ -75,4 +89,53 @@
 .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@keyframes aponbazar-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: aponbazar-marquee 32s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  .ai-orb-ring {
+    animation: none;
+  }
+}
+
+@keyframes aponbazar-spin-glow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ai-orb-ring {
+  background: conic-gradient(
+    from 0deg,
+    rgba(21, 184, 118, 0.95),
+    rgba(51, 207, 143, 0.7),
+    rgba(163, 230, 53, 0.7),
+    rgba(56, 189, 248, 0.55),
+    rgba(21, 184, 118, 0.95)
+  );
+  animation: aponbazar-spin-glow 3.6s linear infinite;
 }

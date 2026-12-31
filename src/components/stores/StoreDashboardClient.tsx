@@ -168,12 +168,78 @@ export function StoreDashboardClient() {
 
   if (hydrated && !user) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <div className="surface-card rounded-2xl p-8">
-          <h1 className="text-xl font-bold">{isBn ? "স্টোর ড্যাশবোর্ড" : "Store Dashboard"}</h1>
-          <Link href="/login" className="btn-primary mt-4 inline-flex rounded-xl px-6 py-2.5 text-sm font-semibold">
-            {isBn ? "লগইন করুন" : "Log in"}
-          </Link>
+      <div className="mx-auto flex min-h-[68vh] max-w-md items-center justify-center px-4 py-14">
+        <div className="surface-card flex w-full flex-col items-center justify-center rounded-3xl p-8 text-center shadow-[0_12px_40px_rgba(15,23,42,0.06)] sm:min-h-[420px] sm:p-10">
+          {/* Smooth Animated Storefront Lottie-Style Illustration */}
+          <div className="relative mb-6 flex h-32 w-32 items-center justify-center">
+            <span
+              aria-hidden
+              className="absolute inset-0 animate-ping rounded-full bg-emerald-400/15"
+              style={{ animationDuration: "2.8s" }}
+            />
+            <span
+              aria-hidden
+              className="absolute inset-2 rounded-full bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/60 dark:to-slate-900"
+            />
+            <svg viewBox="0 0 120 120" className="relative z-10 h-28 w-28" fill="none" aria-hidden>
+              <ellipse cx="60" cy="100" rx="32" ry="6" fill="#15b876" opacity="0.16" />
+              <g>
+                <animateTransform
+                  attributeName="transform"
+                  type="translate"
+                  values="0 0; 0 -5; 0 0"
+                  dur="2.8s"
+                  repeatCount="indefinite"
+                />
+                {/* Store body */}
+                <rect x="26" y="48" width="68" height="40" rx="8" fill="#ffffff" stroke="#15b876" strokeWidth="3" />
+                {/* Display window */}
+                <rect x="35" y="58" width="24" height="18" rx="4" fill="#ccf4e3" />
+                {/* Door */}
+                <rect x="67" y="58" width="18" height="30" rx="4" fill="#15b876" opacity="0.85" />
+                <circle cx="80" cy="74" r="1.8" fill="#ffffff" />
+                {/* Striped awning */}
+                <path d="M22 48L30 28H90L98 48Z" fill="#15b876" />
+                <path d="M38 28L34 48M52 28L51 48M68 28L69 48M82 28L86 48" stroke="#ffffff" strokeWidth="3" strokeOpacity="0.65" />
+                <path d="M22 48C22 53 31 53 31 48C31 53 40 53 40 48C40 53 50 53 50 48C50 53 60 53 60 48C60 53 70 53 70 48C70 53 80 53 80 48C80 53 89 53 89 48C89 53 98 53 98 48" stroke="#119d64" strokeWidth="2.5" strokeLinecap="round" fill="#15b876" />
+                {/* Verified badge */}
+                <circle cx="94" cy="30" r="12" fill="#15b876" />
+                <path d="M89 30L92.5 33.5L99.5 26.5" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+              <g>
+                <animate attributeName="opacity" values="0.3;1;0.3" dur="2.0s" repeatCount="indefinite" />
+                <path d="M20 34L22 29L24 34L29 36L24 38L22 43L20 38L15 36L20 34Z" fill="#15b876" />
+              </g>
+              <g>
+                <animate attributeName="opacity" values="1;0.25;1" dur="2.4s" repeatCount="indefinite" />
+                <path d="M101 66L102.5 62L104 66L108 67.5L104 69L102.5 73L101 69L97 67.5L101 66Z" fill="#33cf8f" />
+              </g>
+            </svg>
+          </div>
+
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
+            {isBn ? "স্টোর ড্যাশবোর্ড" : "Store Dashboard"}
+          </h1>
+          <p className="mt-3 max-w-md text-sm text-slate-500 sm:text-base dark:text-slate-400">
+            {isBn
+              ? "আপনার বিজনেস স্টোর, শাখা, টিম ও লিড পরিচালনা করতে লগইন করুন।"
+              : "Log in to manage your business storefront, branches, team, and buyer leads."}
+          </p>
+
+          <div className="mt-8 flex w-full flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/login"
+              className="btn-primary inline-flex flex-1 min-w-[136px] items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold shadow-sm"
+            >
+              {isBn ? "লগইন করুন" : "Log in"}
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex flex-1 min-w-[136px] items-center justify-center rounded-xl border border-emerald-500 px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
+            >
+              {isBn ? "নতুন অ্যাকাউন্ট" : "Create Account"}
+            </Link>
+          </div>
         </div>
       </div>
     );

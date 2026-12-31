@@ -8,6 +8,6 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/bn",
     display: "standalone",
     background_color: "#f8fafc",
-    theme_color: "#059669",
+    theme_color: "#15b876",
   };
 }

@@ -1,6 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
+import { AppShowcaseSection } from "@/components/home/AppShowcaseSection";
+import { FaqSection } from "@/components/home/FaqSection";
 import { HeroSearch } from "@/components/home/HeroSearch";
+import { New24hMarquee } from "@/components/home/New24hMarquee";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { Link } from "@/i18n/routing";
@@ -18,48 +21,59 @@ export default async function HomePage({
   const t = await getTranslations("hero");
   const th = await getTranslations("home");
 
-  const [catsRes, listingsRes, trendingRes] = await Promise.all([
+  const [catsRes, listingsRes, trendingRes, fresh24hRes] = await Promise.all([
     serverFetch<CategoryItem[]>("/categories", 60),
     serverFetch<ListingItem[]>("/listings?limit=8", 30),
     serverFetch<ListingItem[]>("/recommendations/trending?limit=4", 60),
+    serverFetch<ListingItem[]>("/listings?since_hours=24&limit=12", 15),
   ]);
 
   const categories = catsRes?.data ?? [];
   const listings = listingsRes?.data ?? [];
   const trending = trendingRes?.data ?? [];
+  const fresh24h = fresh24hRes?.data ?? [];
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-slate-900 text-white dark:bg-slate-950">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.28),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(5,150,105,0.18),transparent_50%)]" />
+      {/* Hero Section — Airy white canvas with soft emerald glow */}
+      <section className="relative overflow-hidden bg-white text-slate-900 dark:bg-slate-950 dark:text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_62%,rgba(163,230,53,0.16),rgba(21,184,118,0.12)_35%,transparent_68%)] dark:bg-[radial-gradient(ellipse_at_50%_55%,rgba(21,184,118,0.18),transparent_65%)]" />
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:py-20">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              {t("badge")}
-            </span>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-5xl sm:leading-tight">
-              {t("title")}
+            <h1 className="text-3xl font-normal tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.18] dark:text-white">
+              {locale === "bn" ? (
+                <>
+                  সহজে <em className="font-serif font-bold italic">কেনাবেচা</em> করুন
+                  <br />
+                  সারা <em className="font-serif font-bold italic">বাংলাদেশে</em>।
+                </>
+              ) : (
+                <>
+                  Where <em className="font-serif font-bold italic">Buyers</em> meet
+                  <br />
+                  trusted <em className="font-serif font-bold italic">Sellers</em> fast.
+                </>
+              )}
             </h1>
-            <p className="mt-4 text-base text-slate-300 sm:text-lg">{t("subtitle")}</p>
-            <HeroSearch categories={categories.slice(0, 5)} />
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-300 sm:text-sm">
+            <HeroSearch categories={categories} />
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 {categories.length} {t("statsAds")}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 8 {t("statsDivisions")}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 {t("statsSafe")}
               </span>
             </div>
           </div>
         </div>
+        {/* Auto-scrolling showcase of ONLY new products added in the last 24 hours */}
+        <New24hMarquee listings={fresh24h} />
       </section>
 
       {/* Categories Grid */}
@@ -170,6 +184,9 @@ export default async function HomePage({
           </div>
         </div>
       </section>
+      {/* App Showcase Bento Grid & FAQ Section right above Footer */}
+      <AppShowcaseSection />
+      <FaqSection />
     </div>
   );
 }

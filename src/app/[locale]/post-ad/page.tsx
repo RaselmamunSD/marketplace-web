@@ -178,13 +178,79 @@ export default function PostAdPage() {
 
   if (hydrated && !user) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="surface-card rounded-2xl p-8">
-          <h1 className="text-xl font-bold">{t("title")}</h1>
-          <p className="mt-2 text-sm text-slate-500">{t("loginRequired")}</p>
-          <Link href="/login" className="btn-primary mt-5 inline-flex rounded-xl px-6 py-2.5 text-sm font-semibold">
-            {locale === "bn" ? "লগইন করুন" : "Log in"}
-          </Link>
+      <div className="mx-auto flex min-h-[68vh] max-w-md items-center justify-center px-4 py-14">
+        <div className="surface-card flex w-full flex-col items-center justify-center rounded-3xl p-8 text-center shadow-[0_12px_40px_rgba(15,23,42,0.06)] sm:min-h-[420px] sm:p-10">
+          {/* Smooth Animated Lottie-Style Marketplace Illustration (zero-dependency, offline-safe) */}
+          <div className="relative mb-6 flex h-32 w-32 items-center justify-center">
+            <span
+              aria-hidden
+              className="absolute inset-0 animate-ping rounded-full bg-emerald-400/15"
+              style={{ animationDuration: "2.8s" }}
+            />
+            <span
+              aria-hidden
+              className="absolute inset-2 rounded-full bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/60 dark:to-slate-900"
+            />
+            <svg
+              viewBox="0 0 120 120"
+              className="relative z-10 h-28 w-28"
+              fill="none"
+              aria-hidden
+            >
+              {/* Floating soft shadow */}
+              <ellipse cx="60" cy="100" rx="28" ry="6" fill="#15b876" opacity="0.16" />
+              {/* Animated floating ad card */}
+              <g>
+                <animateTransform
+                  attributeName="transform"
+                  type="translate"
+                  values="0 0; 0 -6; 0 0"
+                  dur="2.6s"
+                  repeatCount="indefinite"
+                />
+                <rect x="28" y="24" width="64" height="62" rx="14" fill="#ffffff" stroke="#15b876" strokeWidth="3" />
+                <rect x="38" y="34" width="44" height="24" rx="6" fill="#ccf4e3" />
+                <circle cx="51" cy="46" r="5" fill="#15b876" opacity="0.7" />
+                <path d="M41 56L52 47L61 54L69 44L79 56H41Z" fill="#119d64" opacity="0.6" />
+                <rect x="38" y="65" width="32" height="5" rx="2.5" fill="#0f172a" opacity="0.2" />
+                <rect x="38" y="74" width="20" height="4" rx="2" fill="#15b876" opacity="0.6" />
+                {/* Plus badge */}
+                <circle cx="88" cy="28" r="13" fill="#15b876" />
+                <path d="M88 22V34M82 28H94" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+              </g>
+              {/* Twinkling sparkle */}
+              <g>
+                <animate attributeName="opacity" values="0.3;1;0.3" dur="1.9s" repeatCount="indefinite" />
+                <path d="M22 38L24.5 32L27 38L33 40.5L27 43L24.5 49L22 43L16 40.5L22 38Z" fill="#15b876" />
+              </g>
+              <g>
+                <animate attributeName="opacity" values="1;0.25;1" dur="2.3s" repeatCount="indefinite" />
+                <path d="M98 68L99.5 64L101 68L105 69.5L101 71L99.5 75L98 71L94 69.5L98 68Z" fill="#33cf8f" />
+              </g>
+            </svg>
+          </div>
+
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
+            {t("title")}
+          </h1>
+          <p className="mt-3 max-w-md text-sm text-slate-500 sm:text-base dark:text-slate-400">
+            {t("loginRequired")}
+          </p>
+
+          <div className="mt-8 flex w-full flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/login"
+              className="btn-primary inline-flex flex-1 min-w-[136px] items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold shadow-sm"
+            >
+              {locale === "bn" ? "লগইন করুন" : "Log in"}
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex flex-1 min-w-[136px] items-center justify-center rounded-xl border border-emerald-500 px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
+            >
+              {locale === "bn" ? "নতুন অ্যাকাউন্ট" : "Create Account"}
+            </Link>
+          </div>
         </div>
       </div>
     );

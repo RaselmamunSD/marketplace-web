@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useLocale } from "next-intl";
-import { Bot, Send, Sparkles, X } from "lucide-react";
+import { Bot, MessageCircle, Send, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 interface BotMessage {
@@ -160,10 +160,26 @@ export function SupportChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="btn-primary inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-xl"
+          title={isBn ? "AI সহায়তা" : "AI Assistant"}
+          aria-label={isBn ? "AI সহায়তা খুলুন" : "Open AI Assistant"}
+          className="group relative flex h-14 w-14 items-center justify-center rounded-full shadow-[0_8px_28px_rgba(21,184,118,0.32)] transition duration-200 hover:scale-105 active:scale-95"
         >
-          <Sparkles className="h-4 w-4" />
-          <span>{isBn ? "AI সহায়তা" : "AI Help"}</span>
+          {/* Soft ambient blurred glow halo */}
+          <span
+            aria-hidden
+            className="ai-orb-ring absolute -inset-1 rounded-full opacity-55 blur-md transition group-hover:opacity-80"
+          />
+          {/* Crisp rotating color border ring */}
+          <span
+            aria-hidden
+            className="ai-orb-ring absolute inset-0 rounded-full p-[3px]"
+          >
+            <span className="block h-full w-full rounded-full bg-white dark:bg-slate-900" />
+          </span>
+          {/* Center Chat icon */}
+          <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#15b876] text-white shadow-inner">
+            <MessageCircle className="h-5 w-5" />
+          </span>
         </button>
       )}
     </div>
