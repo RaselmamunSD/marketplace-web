@@ -132,6 +132,13 @@ export function Navbar() {
             </button>
 
             <div className="hidden items-center gap-2 lg:flex">
+              <Link
+                href="/stores"
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Store className="h-4 w-4 text-emerald-600" />
+                {locale === "bn" ? "স্টোর" : "Stores"}
+              </Link>
               {user ? (
                 <>
                   <Link
@@ -225,6 +232,9 @@ export function Navbar() {
               </button>
               <Link href="/search" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">
                 {t("allAds")}
+              </Link>
+              <Link href="/stores" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">
+                {locale === "bn" ? "স্টোর ও ডিলার" : "Stores & Dealers"}
               </Link>
               {user ? (
                 <>
