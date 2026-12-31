@@ -17,7 +17,28 @@
     "favorites": "Saved",
     "profile": "Profile",
     "logout": "Log out",
-    "search": "Search"
+    "search": "Search",
+    "messages": "Messages"
+  },
+  "chat": {
+    "title": "Messages",
+    "chatWithSeller": "Chat with Seller",
+    "noConversations": "No conversations yet. Start a chat from any listing!",
+    "selectConversation": "Select a conversation to view messages",
+    "typePlaceholder": "Type a message...",
+    "send": "Send",
+    "typing": "typing...",
+    "online": "Online",
+    "offline": "Offline",
+    "makeOffer": "Make an Offer",
+    "offerAmount": "Offer amount (BDT)",
+    "accept": "Accept",
+    "reject": "Reject",
+    "counter": "Counter",
+    "block": "Block user",
+    "blockedNotice": "User blocked. Future messages are stopped.",
+    "liveConnected": "Live",
+    "reconnecting": "Reconnecting..."
   },
   "hero": {
     "badge": "Bangladesh's Smart Classified Marketplace",

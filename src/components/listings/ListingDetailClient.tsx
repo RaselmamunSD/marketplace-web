@@ -11,13 +11,14 @@ import {
   Heart,
   ImageOff,
   MapPin,
+  MessageSquare,
   Phone,
   Share2,
   ShieldAlert,
   Truck,
   X,
 } from "lucide-react";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { apiRequest, ApiClientError } from "@/lib/api";
 import { formatBDT, formatNumber, formatRelativeDate, resolveMediaUrl } from "@/lib/format";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -32,6 +33,8 @@ export function ListingDetailClient({
 }) {
   const locale = useLocale();
   const t = useTranslations("listing");
+  const tc = useTranslations("chat");
+  const router = useRouter();
   const { user } = useAuthStore();
 
   const [activeIdx, setActiveIdx] = useState(0);
@@ -50,6 +53,23 @@ export function ListingDetailClient({
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
+  }
+
+  async function handleStartChat() {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    try {
+      const res = await apiRequest<{ id: string }>("/conversations", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify({ listing_id: listing.id }),
+      });
+      router.push(`/messages?c=${res.data.id}`);
+    } catch (err) {
+      showToast(err instanceof ApiClientError ? err.message : "Unable to start chat.");
+    }
   }
 
   async function handleRevealPhone() {
@@ -288,6 +308,16 @@ export function ListingDetailClient({
             )}
 
             <div className="mt-5 space-y-2.5">
+              {user?.id !== listing.seller_id && (
+                <button
+                  type="button"
+                  onClick={handleStartChat}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  {tc("chatWithSeller")}
+                </button>
+              )}
               {phone ? (
                 <a
                   href={`tel:${phone}`}

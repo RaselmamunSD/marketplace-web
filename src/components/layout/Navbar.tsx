@@ -10,6 +10,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  MessageSquare,
   Moon,
   Plus,
   Search,
@@ -133,6 +134,13 @@ export function Navbar() {
             <div className="hidden items-center gap-2 lg:flex">
               {user ? (
                 <>
+                  <Link
+                    href="/messages"
+                    className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                    title={t("messages")}
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                  </Link>
                   <Link
                     href="/dashboard/favorites"
                     className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
