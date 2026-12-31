@@ -182,10 +182,12 @@ export function Navbar() {
                 <Moon className="block h-4 w-4 dark:hidden" />
               </button>
 
+              {/* Always visible on mobile, tablet & desktop */}
+              <NotificationBell />
+
               <div className="hidden items-center gap-3 lg:flex">
                 {user ? (
                   <>
-                    <NotificationBell />
                     <Link
                       href="/messages"
                       className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -306,6 +308,9 @@ export function Navbar() {
                   <>
                     <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">
                       {t("dashboard")}
+                    </Link>
+                    <Link href="/notifications" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">
+                      {isBn ? "নোটিফিকেশন" : "Notifications"}
                     </Link>
                     <Link href="/dashboard/favorites" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">
                       {t("favorites")}
